@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Resume Keyword Matcher | Project Green</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .match-card { transition: transform 0.2s; }
+        .match-card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900">
+    <header class="bg-white border-b border-slate-200 py-6 px-4">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-emerald-600">Project Green: ATS Matcher</h1>
+            <div class="text-sm text-slate-500">Built for CS Placement Prep</div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto py-8 px-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Input Sections -->
+            <div class="space-y-4">
+                <label class="block">
+                    <span class="text-sm font-semibold text-slate-700">Resume Content</span>
+                    <textarea id="resumeText" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 h-64 p-3 border" placeholder="Paste your resume text here..."></textarea>
+                </label>
+            </div>
+            <div class="space-y-4">
+                <label class="block">
+                    <span class="text-sm font-semibold text-slate-700">Job Description</span>
+                    <textarea id="jdText" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 h-64 p-3 border" placeholder="Paste the job description here..."></textarea>
+                </label>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-center">
+            <button onclick="analyzeMatch()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-12 rounded-full shadow-lg transform active:scale-95 transition-all">
+                Analyze Match Score
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="mt-12 hidden space-y-8">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center">
+                <div class="text-6xl font-bold text-emerald-600 mb-2" id="score">0%</div>
+                <div class="text-slate-500 font-medium uppercase tracking-wider">ATS Match Score</div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold mb-4 flex items-center">
+                        <span class="bg-emerald-100 text-emerald-700 p-1 rounded mr-2">✓</span> 
+                        Found Keywords
+                    </h3>
+                    <div id="foundKeywords" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold mb-4 flex items-center">
+                        <span class="bg-rose-100 text-rose-700 p-1 rounded mr-2">!</span> 
+                        Missing Keywords
+                    </h3>
+                    <div id="missingKeywords" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const TECH_KEYWORDS = [
+            'javascript', 'python', 'java', 'react', 'node', 'aws', 'docker', 'kubernetes', 'sql', 'mongodb', 
+            'machine learning', 'deep learning', 'cloud', 'system design', 'algorithms', 'data structures',
+            'rest api', 'graphql', 'typescript', 'git', 'ci/cd', 'agile', 'scrum', 'testing', 'flask', 'django',
+            'spring boot', 'kubernetes', 'microservices', 'pytorch', 'tensorflow', 'scikit-learn', 'pandas', 'numpy'
+        ];
+
+        function analyzeMatch() {
+            const resume = document.getElementById('resumeText').value.toLowerCase();
+            const jd = document.getElementById('jdText').value.toLowerCase();
+            
+            if (!resume || !jd) {
+                alert('Please paste both resume and job description.');
+                return;
+            }
+
+            const jdWords = new Set(jd.match(/\b(\w+)\b/g));
+            const resumeWords = new Set(resume.match(/\b(\w+)\b/g));
+            
+            // Filter relevant tech keywords found in JD
+            const relevantJDKeywords = TECH_KEYWORDS.filter(kw => jd.includes(kw));
+            
+            const found = [];
+            const missing = [];
+
+            relevantJDKeywords.forEach(kw => {
+                if (resume.includes(kw)) {
+                    found.push(kw);
+                } else {
+                    missing.push(kw);
+                }
+            });
+
+            // Calculate simple score
+            const score = relevantJDKeywords.length > 0 
+                ? Math.round((found.length / relevantJDKeywords.length) * 100)
+                : 0;
+
+            displayResults(score, found, missing);
+        }
+
+        function displayResults(score, found, missing) {
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('score').innerText = score + '%';
+            
+            const foundContainer = document.getElementById('foundKeywords');
+            const missingContainer = document.getElementById('missingKeywords');
+            
+            foundContainer.innerHTML = found.map(kw => 
+                `<span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-sm border border-emerald-200">${kw}</span>`
+            ).join('');
+            
+            missingContainer.innerHTML = missing.map(kw => 
+                `<span class="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-sm border border-rose-200">${kw}</span>`
+            ).join('');
+
+            window.scrollTo({ top: document.getElementById('results').offsetTop - 50, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
